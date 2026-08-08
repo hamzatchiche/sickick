@@ -1,0 +1,37 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    match /rooms/{roomId} {
+      allow read: if signedIn();
+      // Prototype mode: game transitions use Firestore transactions in the client
+      // because this Firebase project cannot deploy Cloud Functions without Blaze.
+      allow create: if signedIn() && request.resource.data.hostId == request.auth.uid && request.resource.data.status == 'lobby';
+      allow update: if signedIn();
+      allow delete: if false;
+      match /players/{playerId} {
+        allow read: if signedIn();
+        allow create: if signedIn() && playerId == request.auth.uid
+          && get(/databases/$(database)/documents/rooms/$(roomId)).data.status == 'lobby';
+        allow update: if false;
+        allow delete: if signedIn() && playerId == request.auth.uid;
+      }
+      match /turns/{turnId} { allow read, write: if signedIn(); }
+      match /private/{playerId} {
+        allow read: if signedIn() && playerId == request.auth.uid;
+        allow create, update, delete: if signedIn()
+          && get(/databases/$(database)/documents/rooms/$(roomId)).data.hostId == request.auth.uid;
+      }
+      match /game/{document} {
+        allow read, write: if signedIn()
+          && get(/databases/$(database)/documents/rooms/$(roomId)).data.hostId == request.auth.uid;
+      }
+      match /votes/{playerId} {
+        allow read: if signedIn();
+        allow create, update: if signedIn() && playerId == request.auth.uid;
+        allow delete: if signedIn()
+          && (playerId == request.auth.uid || get(/databases/$(database)/documents/rooms/$(roomId)).data.hostId == request.auth.uid);
+      }
+    }
+  }
+}
