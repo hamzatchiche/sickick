@@ -34,7 +34,7 @@ Before running the project locally, ensure you have:
 1. Go to the [Firebase Console](https://console.firebase.google.com/) and create a new project.
 2. Enable **Anonymous Authentication** in the Auth section.
 3. Enable **Cloud Firestore** in test or production mode.
-4. Upgrade your project to the **Blaze (Pay-as-you-go) Plan** (required for deploying Cloud Functions).
+
 
 ### 2. Project Installation
 Clone the repository and install dependencies:
